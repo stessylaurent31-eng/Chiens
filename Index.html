@@ -2,386 +2,324 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pension Chiens - Gestion</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pension Chiens — Modélisation Test</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
-    .c-rose-flash { background-color: #ec4899; color: white; }
-    .c-rose-clair { background-color: #fbcfe8; color: #831843; }
-    .c-bleu-flash { background-color: #2563eb; color: white; }
-    .c-bleu-clair { background-color: #bfdbfe; color: #1e3a8a; }
-    .c-gris { background-color: #64748b; color: white; }
-    .c-orange { background-color: #f97316; color: white; }
-    .tab-active { color: #2563eb; font-weight: 700; }
-    .tab-inactive { color: #64748b; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1b2232;
+      --muted: #68738a;
+      --border: #e3e7f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --ok: #15803d;
+
+      /* 6 couleurs demandées */
+      --c-femelle-non: #ff1e8a;   /* Rose flashy */
+      --c-femelle-ster: #f9a8d4;  /* Rose clair */
+      --c-male-non: #1d6feb;      /* Bleu flashy */
+      --c-male-cast: #93c5fd;     /* Bleu clair */
+      --c-gris: #9ca3af;          /* Gris */
+      --c-orange: #f97316;        /* Orange */
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .badge-test {
+      font-size: 0.72rem;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.small {
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    /* Navigation bas mobile */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom);
+    }
+    nav.bottom-nav button {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      border-radius: 10px;
+    }
+    nav.bottom-nav button.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Calendrier Agenda */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      min-height: 78px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .cal-cell.muted {
+      background: #f9fafb;
+      color: #9ca3af;
+    }
+    .cal-cell.selected {
+      outline: 2px solid var(--accent);
+    }
+    .cal-day-btn {
+      align-self: flex-start;
+      border: none;
+      background: transparent;
+      padding: 1px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+    .cal-day-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stay-bar {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.25);
+    }
+    .stay-bar.light-text {
+      color: #111827;
+      text-shadow: none;
+    }
+
+    /* Créneaux Fiche Rendez-vous */
+    .slot-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      background: #fafbfe;
+    }
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .rdv-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .field {
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field input, .field select, .field textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      width: 100%;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; }
   </style>
 </head>
 <body>
-
-  <!-- En-tête -->
-  <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30 flex items-center justify-between shadow-sm">
-    <div>
-      <h1 id="header-title" class="text-lg font-bold text-slate-800">Agenda Présences</h1>
-      <p class="text-xs text-emerald-600 font-medium flex items-center gap-1">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Mode Test Actif • pension-chiens-23c42
-      </p>
-    </div>
-    <button onclick="openStayModal()" class="bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow active:scale-95 transition">
-      <i class="fa-solid fa-plus mr-1"></i> Garde
-    </button>
+  <header>
+    <h1>🐾 Pension Chiens</h1>
+    <span class="badge-test">MODÈLE TEST</span>
   </header>
 
-  <!-- CONTENU PRINCIPAL -->
-  <main class="p-3 max-w-lg mx-auto space-y-4">
+  <main id="app"></main>
 
-    <!-- ================= ÉCRAN 1 : AGENDA PRÉSENCES ================= -->
-    <section id="view-agenda" class="space-y-4">
-      <!-- Navigation Mois -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-3">
-          <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700"><i class="fa-solid fa-chevron-left"></i></button>
-          <h2 id="cal-month-label" class="font-bold text-base capitalize text-slate-800"></h2>
-          <button onclick="changeMonth(1)" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-
-        <!-- Jours semaine -->
-        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 mb-1">
-          <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
-        </div>
-
-        <!-- Grille Calendrier -->
-        <div id="calendar-grid" class="grid grid-cols-7 gap-y-1 border-t border-slate-100 pt-1"></div>
-
-        <!-- Légende couleurs -->
-        <div class="flex flex-wrap gap-1.5 mt-3 pt-2 border-t border-slate-100 text-[10px] justify-center">
-          <span class="px-2 py-0.5 rounded c-rose-flash">Femelle non stér.</span>
-          <span class="px-2 py-0.5 rounded c-rose-clair">Femelle stér.</span>
-          <span class="px-2 py-0.5 rounded c-bleu-flash">Mâle non cast.</span>
-          <span class="px-2 py-0.5 rounded c-bleu-clair">Mâle cast.</span>
-          <span class="px-2 py-0.5 rounded c-gris">Autre 1</span>
-          <span class="px-2 py-0.5 rounded c-orange">Autre 2</span>
-        </div>
+  <!-- Modale Nouvelle Garde -->
+  <div id="stayModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Nouvelle garde</h3>
+        <button class="small" onclick="closeStayModal()">✕</button>
       </div>
-
-      <!-- Liste du jour sélectionné (clic sur le chiffre du jour) -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <h3 id="selected-day-title" class="font-bold text-sm text-slate-800">Présences du jour</h3>
-          <span id="selected-day-count" class="text-xs bg-blue-50 text-blue-700 font-semibold px-2 py-0.5 rounded-full">0 chien</span>
-        </div>
-        <div id="selected-day-list" class="space-y-2"></div>
+      <div class="field">
+        <label>Chien</label>
+        <select id="stayDogSelect"></select>
       </div>
-
-      <!-- 7 Prochains Jours -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h3 class="font-bold text-sm text-slate-800 mb-2"><i class="fa-regular fa-calendar-days text-blue-600 mr-1.5"></i>Les 7 prochains jours</h3>
-        <div id="next-7-days-list" class="space-y-2"></div>
+      <div class="field">
+        <label>Date d'arrivée</label>
+        <input type="date" id="stayStartDate" />
       </div>
-    </section>
-
-    <!-- ================= ÉCRAN 2 : FICHE RENDEZ-VOUS ================= -->
-    <section id="view-rdv" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex items-center justify-between">
-        <button onclick="changeRdvDate(-1)" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
-        <div class="text-center">
-          <p class="text-[11px] text-slate-400 font-medium">Planning du jour</p>
-          <h2 id="rdv-date-label" class="font-bold text-sm text-slate-800 capitalize"></h2>
-        </div>
-        <button onclick="changeRdvDate(1)" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+      <div class="field">
+        <label>Heure d'arrivée</label>
+        <input type="time" id="stayStartTime" value="09:30" />
       </div>
-
-      <p class="text-xs text-slate-500 text-center">Appuyez sur l'heure pour la modifier ou utilisez les flèches pour réorganiser l'ordre.</p>
-
-      <!-- Créneau 1 : 00h00 - 12h00 -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-2 pb-1 border-b border-slate-100">
-          <span class="font-bold text-xs text-amber-600 uppercase tracking-wide"><i class="fa-solid fa-sun mr-1"></i> 00h00 – 12h00</span>
-          <span id="count-slot-1" class="text-xs text-slate-400">0</span>
-        </div>
-        <div id="slot-1" class="space-y-2 min-h-[40px]"></div>
+      <div class="field">
+        <label>Date de départ</label>
+        <input type="date" id="stayEndDate" />
       </div>
-
-      <!-- Créneau 2 : 12h00 - 17h00 -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-2 pb-1 border-b border-slate-100">
-          <span class="font-bold text-xs text-blue-600 uppercase tracking-wide"><i class="fa-solid fa-cloud-sun mr-1"></i> 12h00 – 17h00</span>
-          <span id="count-slot-2" class="text-xs text-slate-400">0</span>
-        </div>
-        <div id="slot-2" class="space-y-2 min-h-[40px]"></div>
+      <div class="field">
+        <label>Heure de départ</label>
+        <input type="time" id="stayEndTime" value="18:00" />
       </div>
-
-      <!-- Créneau 3 : 17h00 - 23h59 -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-2 pb-1 border-b border-slate-100">
-          <span class="font-bold text-xs text-indigo-600 uppercase tracking-wide"><i class="fa-solid fa-moon mr-1"></i> 17h00 – 23h59</span>
-          <span id="count-slot-3" class="text-xs text-slate-400">0</span>
-        </div>
-        <div id="slot-3" class="space-y-2 min-h-[40px]"></div>
+      <div class="field">
+        <label>Tarif journalier (€ / jour calendaire)</label>
+        <input type="number" id="stayPrice" value="28" min="0" step="1" />
       </div>
-    </section>
-
-    <!-- ================= ÉCRAN 3 : FICHES CHIENS ================= -->
-    <section id="view-dogs" class="hidden space-y-3">
-      <div class="flex gap-2">
-        <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input id="dog-search" oninput="renderDogs()" type="text" placeholder="Rechercher un chien, un maître..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
-        </div>
-        <button onclick="openDogModal()" class="bg-slate-800 text-white px-3.5 rounded-xl text-xs font-semibold">
-          <i class="fa-solid fa-paw mr-1"></i> + Chien
-        </button>
-      </div>
-
-      <div id="dogs-list" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ================= ÉCRAN 4 : BILAN & REVENUS ================= -->
-    <section id="view-bilan" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex items-center justify-between">
-        <button onclick="changeBilanYear(-1)" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
-        <h2 id="bilan-year-label" class="font-bold text-base text-slate-800">2026</h2>
-        <button onclick="changeBilanYear(1)" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
-      </div>
-
-      <!-- Détail du mois sélectionné -->
-      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-4 shadow-md">
-        <p id="bilan-month-title" class="text-xs uppercase tracking-wider text-blue-100 font-semibold">Détail du mois</p>
-        <div class="flex items-end justify-between mt-1">
-          <div>
-            <p id="bilan-month-revenue" class="text-3xl font-extrabold">0 €</p>
-            <p class="text-[11px] text-blue-100 mt-0.5">Calcul strict du 1er au dernier jour (séjours découpés)</p>
-          </div>
-          <div class="text-right space-y-1">
-            <span id="bilan-month-dogs" class="block text-xs bg-white/20 px-2.5 py-1 rounded-lg font-semibold">0 chien</span>
-            <span id="bilan-month-rdv" class="block text-xs bg-white/20 px-2.5 py-1 rounded-lg font-semibold">0 RDV</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grille 12 mois cliquables -->
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
-        <h3 class="font-bold text-xs text-slate-500 uppercase mb-2">Vue Annuelle (cliquez sur un mois)</h3>
-        <div id="bilan-months-grid" class="grid grid-cols-3 gap-2"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- BARRE DE NAVIGATION BAS -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-40 shadow-lg">
-    <button onclick="switchTab('agenda')" id="nav-agenda" class="flex flex-col items-center text-xs tab-active w-1/4">
-      <i class="fa-regular fa-calendar text-lg mb-0.5"></i>
-      <span>Agenda</span>
-    </button>
-    <button onclick="switchTab('rdv')" id="nav-rdv" class="flex flex-col items-center text-xs tab-inactive w-1/4">
-      <i class="fa-regular fa-clock text-lg mb-0.5"></i>
-      <span>Rendez-vous</span>
-    </button>
-    <button onclick="switchTab('dogs')" id="nav-dogs" class="flex flex-col items-center text-xs tab-inactive w-1/4">
-      <i class="fa-solid fa-dog text-lg mb-0.5"></i>
-      <span>Chiens</span>
-    </button>
-    <button onclick="switchTab('bilan')" id="nav-bilan" class="flex flex-col items-center text-xs tab-inactive w-1/4">
-      <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i>
-      <span>Bilan</span>
-    </button>
-  </nav>
-
-  <!-- MODALE NOUVELLE GARDE -->
-  <div id="modal-stay" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
-    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-bold text-base">Nouvelle Garde</h3>
-        <button onclick="closeStayModal()" class="text-slate-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="space-y-2.5 text-sm">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Chien</label>
-          <select id="stay-dog-select" class="w-full border rounded-xl p-2 mt-0.5 bg-slate-50"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Date d'arrivée</label>
-            <input id="stay-start-date" type="date" class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Heure d'arrivée</label>
-            <input id="stay-start-time" type="time" value="09:00" class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Date de départ</label>
-            <input id="stay-end-date" type="date" class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Heure de départ</label>
-            <input id="stay-end-time" type="time" value="18:00" class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Tarif journalier (€ / jour calendaire)</label>
-          <input id="stay-rate" type="number" value="25" class="w-full border rounded-xl p-2 mt-0.5" />
-        </div>
-        <button onclick="saveStay()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl mt-2">Enregistrer la garde</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE FICHE CHIEN -->
-  <div id="modal-dog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
-    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 id="dog-modal-title" class="font-bold text-base">Fiche Chien</h3>
-        <button onclick="closeDogModal()" class="text-slate-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <input type="hidden" id="dog-id" />
-      <div class="space-y-2 text-sm">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Nom du chien</label>
-            <input id="dog-name" type="text" placeholder="Ex: Maya" class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Couleur / Statut</label>
-            <select id="dog-color" class="w-full border rounded-xl p-2 mt-0.5">
-              <option value="c-rose-flash">Rose flashy (Femelle non stér.)</option>
-              <option value="c-rose-clair">Rose clair (Femelle stér.)</option>
-              <option value="c-bleu-flash">Bleu flashy (Mâle non cast.)</option>
-              <option value="c-bleu-clair">Bleu clair (Mâle cast.)</option>
-              <option value="c-gris">Gris</option>
-              <option value="c-orange">Orange</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Propriétaire</label>
-            <input id="dog-owner" type="text" placeholder="Nom & Prénom" class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Téléphone</label>
-            <input id="dog-phone" type="tel" placeholder="06..." class="w-full border rounded-xl p-2 mt-0.5" />
-          </div>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-red-600">Traitements médicaux & Soins</label>
-          <textarea id="dog-medical" rows="2" placeholder="Médicaments, allergies, posologie..." class="w-full border rounded-xl p-2 mt-0.5"></textarea>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Habitudes & Particularités</label>
-          <textarea id="dog-notes" rows="2" placeholder="Repas, entente congénères, caractère..." class="w-full border rounded-xl p-2 mt-0.5"></textarea>
-        </div>
-        <button onclick="saveDog()" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl mt-2">Enregistrer la fiche</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Données d'exemple initiales pour tester immédiatement
-    const defaultDogs = [
-      { id: 'd1', name: 'Maya', color: 'c-rose-clair', owner: 'Sophie Martin', phone: '06 12 34 56 78', medical: 'Aucun traitement', notes: 'Très sociable, croquettes matin et soir (150g).' },
-      { id: 'd2', name: 'Rocky', color: 'c-bleu-flash', owner: 'Lucas Bernard', phone: '06 98 76 54 32', medical: '1 comprimé Apoquel le matin dans du fromage', notes: 'Mâle entier, éviter contact direct avec autres mâles entiers.' },
-      { id: 'd3', name: 'Bella', color: 'c-rose-flash', owner: 'Claire Petit', phone: '07 11 22 33 44', medical: 'Gouttes yeux soir', notes: 'Peut aboyer au portail.' },
-      { id: 'd4', name: 'Max', color: 'c-bleu-clair', owner: 'Marc Durand', phone: '06 55 44 33 22', medical: 'RAS', notes: 'Adore la balle.' }
-    ];
-
-    const todayStr = new Date().toISOString().split('T')[0];
-    const addDays = (base, days) => {
-      const d = new Date(base);
-      d.setDate(d.getDate() + days);
-      return d.toISOString().split('T')[0];
-    };
-
-    const defaultStays = [
-      { id: 's1', dogId: 'd1', startDate: addDays(todayStr, -1), startTime: '09:30', endDate: addDays(todayStr, 2), endTime: '17:30', rate: 25, orderArr: 1, orderDep: 1 },
-      { id: 's2', dogId: 'd2', startDate: todayStr, startTime: '10:15', endDate: addDays(todayStr, 4), endTime: '14:00', rate: 28, orderArr: 2, orderDep: 1 },
-      { id: 's3', dogId: 'd3', startDate: addDays(todayStr, -3), startTime: '14:30', endDate: todayStr, endTime: '18:15', rate: 25, orderArr: 1, orderDep: 2 },
-      { id: 's4', dogId: 'd4', startDate: addDays(todayStr, 1), startTime: '08:45', endDate: addDays(todayStr, 5), endTime: '11:00', rate: 25, orderArr: 1, orderDep: 1 }
-    ];
-
-    let dogs = JSON.parse(localStorage.getItem('pc_dogs')) || defaultDogs;
-    let stays = JSON.parse(localStorage.getItem('pc_stays')) || defaultStays;
-
-    function persist() {
-      localStorage.setItem('pc_dogs', JSON.stringify(dogs));
-      localStorage.setItem('pc_stays', JSON.stringify(stays));
-    }
-
-    let currentCalDate = new Date();
-    let selectedDateStr = todayStr;
-    let rdvDateStr = todayStr;
-    let bilanYear = new Date().getFullYear();
-    let bilanMonth = new Date().getMonth();
-
-    // Navigation entre les 4 écrans
-    function switchTab(tab) {
-      ['agenda', 'rdv', 'dogs', 'bilan'].forEach(t => {
-        document.getElementById('view-' + t).classList.add('hidden');
-        document.getElementById('nav-' + t).classList.replace('tab-active', 'tab-inactive');
-      });
-      document.getElementById('view-' + tab).classList.remove('hidden');
-      document.getElementById('nav-' + tab).classList.replace('tab-inactive', 'tab-active');
-
-      const titles = { agenda: 'Agenda Présences', rdv: 'Fiche Rendez-vous', dogs: 'Fiches Chiens', bilan: 'Bilan & Revenus' };
-      document.getElementById('header-title').innerText = titles[tab];
-
-      if (tab === 'agenda') renderAgenda();
-      if (tab === 'rdv') renderRdv();
-      if (tab === 'dogs') renderDogs();
-      if (tab === 'bilan') renderBilan();
-    }
-
-    // ================= ÉCRAN 1 : AGENDA =================
-    function changeMonth(delta) {
-      currentCalDate.setMonth(currentCalDate.getMonth() + delta);
-      renderAgenda();
-    }
-
-    function renderAgenda() {
-      const year = currentCalDate.getFullYear();
-      const month = currentCalDate.getMonth();
-      const monthName = new Date(year, month, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-      document.getElementById('cal-month-label').innerText = monthName;
-
-      const firstDay = new Date(year, month, 1);
-      let startWeekday = firstDay.getDay() - 1;
-      if (startWeekday < 0) startWeekday = 6;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      const grid = document.getElementById('calendar-grid');
-      grid.innerHTML = '';
-
-      for (let i = 0; i < startWeekday; i++) {
-        grid.innerHTML += `<div class="min-h-[64px] border-b border-r border-slate-50 bg-slate-50/40"></div>`;
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const dayStays = stays.filter(s => dateStr >= s.startDate && dateStr <= s.endDate);
-        const isSelected = dateStr === selectedDateStr;
-        const isToday = dateStr === todayStr;
-
-        let barsHtml = '';
-        dayStays.slice(0, 4).forEach(s => {
-          const dog = dogs.find(x => x.id === s.dogId) || { name: '?', color: 'c-gris' };
-          const isStart = s.startDate === dateStr;
-          const isEnd = s.endDate === dateStr;
-          const roundClass = `${isStart ? 'rounded-l-md ml-0.5' : ''} ${isEnd ? 'rounded-r-md mr-0.5' : ''}`;
-          barsHtml += `<div class="text-[9px] leading-tight px-1 py-0.5 mb-0.5 truncate font-semibold ${dog.color} ${roundClass}">${isStart || d === 1 ? dog.name : '&nbsp;'}</div>`;
-        });
-        if (dayStays.length > 4) {
-          barsHtml += `<div class="text-[8px] text-center text-slate-500 font-bold">+${dayStays.length - 4}</div>`;
-        }
-
-        const cell = document.createElement('div');
-        cell.className = `min-h-[66px] border-b border-r border-slate-100 py-1 flex flex-col justify-between cursor-pointer ${isSelected ? 'bg-blue-50/70 ring-1 ring-blue-400' : ''}`;
-        // Clic sur la case = Nouvelle garde pré-remplie à cette date
-        cell.onclick = () => openStayModal(dateStr);
-
-        cell.innerHTML = `
-          <div class="flex justify-center mb-0.5">
-            <span onclick="event.stopPropagation(); selectAgendaDay('${dateStr}')" class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold ${isToday ? 'bg-blue-600 text-white' : (isSelected ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate
+      <div class="field">
+        <label>Couleur de barre (6 couleurs)</label>
+        <select id="stay
